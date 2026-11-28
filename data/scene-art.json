@@ -28,6 +28,34 @@
       "height": 800,
       "bytes": 75546,
       "sha256": "cbd7f13519a0918bf4a96ba13372008a0f181a30c6db8e9c24b6c49c6d94bfb9"
+    },
+    {
+      "path": "assets/board/last-card-table.webp",
+      "width": 1585,
+      "height": 992,
+      "bytes": 232978,
+      "sha256": "cef981fab1d14f551433ca2ca6b51c3b5f224ba689336bed573c8b3d971f6fc3"
+    },
+    {
+      "path": "assets/board/last-card-table-portrait.webp",
+      "width": 800,
+      "height": 1539,
+      "bytes": 182612,
+      "sha256": "83ce50cea27af18dadf846cb739918c971dd9160f24042bafa4e60b90afa501b"
+    },
+    {
+      "path": "assets/branding/entry-card-gold.webp",
+      "width": 700,
+      "height": 335,
+      "bytes": 110736,
+      "sha256": "86583ddda20e2cdd885c6ff6b66a6532b8e538676f10f6e44e130fa7ddeb1cf3"
+    },
+    {
+      "path": "assets/branding/entry-card-wine.webp",
+      "width": 700,
+      "height": 334,
+      "bytes": 121202,
+      "sha256": "0f2e53ebf69c7a62a297a2268f844e2fca6d5b04019d5fb1e7736a211b42d912"
     }
   ],
   "sources": [
@@ -45,6 +73,21 @@
       "path": "art-source/scenes/mine-rock.png",
       "sha256": "257f82c772d50b100bfcf6d01046cf585c027009f6d818945572baff1da42c61",
       "description": "Original generated dry, gold-bearing rock face for the playing field, 2026-11-28"
+    },
+    {
+      "path": "art-source/scenes/last-card-table.png",
+      "sha256": "9d7b90b9400bed1d9e68f99a3ac41206c210b64e84c80a3a0caacdc5a3a40b90",
+      "description": "Card table, landscape title scene"
+    },
+    {
+      "path": "art-source/scenes/last-card-table-portrait.png",
+      "sha256": "c198c78fd20f514b6f2d3cd9856ebcbb819b999f778172461c44d729056725b5",
+      "description": "Card table, portrait title scene"
+    },
+    {
+      "path": "art-source/scenes/entry-card-materials.png",
+      "sha256": "c9ee2d0676fb50ed810b01174020f8f7dd60d87926c2e08d2e7b8891a35c60e2",
+      "description": "Two text-free materials for the card-shaped menu controls"
     }
   ]
 }

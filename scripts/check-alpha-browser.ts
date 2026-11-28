@@ -22,7 +22,7 @@ try {
   if (!await page.locator('script[type="module"][src^="/assets/"]').count()) throw new Error("Serve the production build");
   const rules = page.getByRole("button", { name: "Правила", exact: true });
   await rules.click();
-  const dialog = page.getByRole("dialog", { name: "Правила" });
+  const dialog = page.getByRole("dialog", { name: "Правила экспедиции" });
   await expect(dialog).toBeVisible();
   const interactiveMs = Math.round(performance.now() - started);
   await page.waitForLoadState("networkidle");
@@ -31,8 +31,9 @@ try {
     return files.reduce((total, file) => total + file.transferSize, 0);
   });
   await dialog.getByRole("button", { name: "Закрыть" }).click();
+  await page.getByRole("button", { name: "Создать комнату", exact: true }).click();
   await page.getByLabel("Имя в экспедиции").fill("Замер альфы");
-  await page.getByRole("button", { name: "Создать комнату" }).click();
+  await page.getByRole("dialog", { name: "Создать комнату" }).getByRole("button", { name: "Создать комнату" }).click();
   const toggle = page.getByRole("button", { name: ready });
   await expect(toggle).toBeEnabled();
   const probeMs = Math.round(await page.evaluate(async () => {

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chatSchema, type ChatMessage, type JournalEntry, type WireCommand } from "../../../packages/protocol/src/index.js";
-import { logoArt } from "./art.js";
-import { EntranceScene } from "./entrance-scene.js";
+import { TableMenu } from "./entrance-scene.js";
 import { Game, type MatchSnapshot } from "./game.js";
 import { createSoloMatch, soloBotRange, type SoloMatch } from "./solo-match.js";
 import { copy, errorText } from "./text.js";
@@ -129,49 +128,43 @@ export function SoloApp() {
     return () => window.clearTimeout(timeout);
   }, [active]);
 
-  const soundControl = <button type="button" className="icon-button" data-sound-toggle aria-label={soundActive ? copy.soundOn : copy.soundOff}
+  const soundControl = <button type="button" className={active ? "icon-button" : "table-utility"} data-sound-toggle aria-label={soundActive ? copy.soundOn : copy.soundOff}
     title={soundActive ? copy.soundOn : copy.soundOff} aria-pressed={soundActive} onClick={toggleSound}>
     <Icon name="volume" className={soundActive ? "" : "muted-icon"} />
   </button>;
 
   return <div className="solo-app">
-    <header className="site-header">
+    {active && <header className="site-header">
       <div className="site-name"><Icon name="lantern" />{copy.title}</div>
       <div className="header-actions">
-        {!active && soundControl}
         <button className="button secondary header-rules" onClick={() => setRulesOpen(true)}><Icon name="info" />{copy.rules}</button>
       </div>
-    </header>
+    </header>}
     {active
       ? <Game key={active.snapshot.match.matchId} snapshot={{ ...active.snapshot, chat }} run={run} error={error} pending={false} lobby={menu} exit={menu}
           sendLocalMessage={sendLocalMessage} openRules={() => setRulesOpen(true)} soundControl={soundControl} onGoldReveal={playGold} onTurnChange={ownTurnChanged}
           fullscreenControl={{ label: fullscreenLabel, active: fullscreen, toggle: () => void toggleFullscreen() }} />
-      : <main className="home-stage">
-        <div className="home-copy">
-          <div className="home-inner">
-            <p className="eyebrow">Тестовая игра с ботами</p>
-            <h1 className="home-logo"><img src={logoArt} width={1440} height={488} alt={copy.title} /></h1>
-            <p className="lead">Проложите путь к золотой камере. Среди участников может быть предатель.</p>
-            <div className="entry-form">
-              <Notice text={error} />
-              <div className="solo-start-controls">
-                <label>Боты
-                  <select aria-label="Число ботов" value={botCount} onChange={(event) => setBotCount(Number(event.currentTarget.value))}>
-                    {Array.from({ length: botRange.max - botRange.min + 1 }, (_, index) => {
-                      const count = botRange.min + index;
-                      return <option key={count} value={count}>{count}</option>;
-                    })}
-                  </select>
-                </label>
-                <button className="button primary entry-submit" onClick={start}><Icon name="pickaxe" />Начать игру</button>
-              </div>
-              <button className="button secondary entry-fullscreen" onClick={() => void toggleFullscreen()}>{fullscreenLabel}</button>
-              <p className="soft-note">Партия проходит в этой вкладке и сбрасывается при обновлении.</p>
-            </div>
-          </div>
+      : <TableMenu>
+        <div className="table-choices">
+          <button type="button" className="table-choice choice-gold" onClick={start}>Начать игру</button>
+          <label className="table-choice choice-wine bot-choice">
+            <span>Боты</span>
+            <select aria-label="Число ботов" value={botCount} onChange={(event) => setBotCount(Number(event.currentTarget.value))}>
+              {Array.from({ length: botRange.max - botRange.min + 1 }, (_, index) => {
+                const count = botRange.min + index;
+                return <option key={count} value={count}>{count}</option>;
+              })}
+            </select>
+          </label>
         </div>
-        <EntranceScene />
-      </main>}
+        <div className="table-utilities">
+          <button type="button" className="table-utility" onClick={() => setRulesOpen(true)}><Icon name="info" />{copy.rules}</button>
+          {soundControl}
+          <button type="button" className="table-utility solo-screen" onClick={() => void toggleFullscreen()}>{fullscreenLabel}</button>
+        </div>
+        {error && <div className="table-recovery"><Notice text={error} /></div>}
+        <p className="solo-local-note">Партия с ботами · до обновления страницы</p>
+      </TableMenu>}
     {rulesOpen && <Rules close={() => setRulesOpen(false)} />}
     {fullscreenHelp && <Dialog title={standalone ? "Режим экрана" : "Во весь экран"} close={() => setFullscreenHelp(false)}>
       {standalone ? <p>Игра открыта как отдельное веб-приложение. Чтобы вернуться к виду с панелями браузера, откройте эту же ссылку в обычной вкладке.</p>

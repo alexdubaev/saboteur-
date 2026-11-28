@@ -1,67 +1,59 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { SessionView } from "../../../packages/protocol/src/index.js";
-import { logoArt } from "./art.js";
-import { EntranceScene } from "./entrance-scene.js";
+import { TableMenu } from "./entrance-scene.js";
 import { ShareLink, shareUrl } from "./share-link.js";
 import { copy } from "./text.js";
-import { Avatar, Icon, Notice } from "./ui.js";
+import { Avatar, Dialog, Icon } from "./ui.js";
 
 export type EntryMode = "create" | "join";
 
 type MenuProps = {
   session: SessionView | null;
-  invite: string;
   canCreateRooms: boolean;
   connecting?: string;
   pending: boolean;
   error: string;
   resume?: () => void;
   enter: (mode: EntryMode, name: string, code: string) => void;
+  clearError: () => void;
+  openRules: () => void;
+  soundControl: ReactNode;
 };
 
-export function Menu({ session, invite, canCreateRooms, connecting, pending, error, enter, resume }: MenuProps) {
-  const [selectedMode, setMode] = useState<EntryMode>(invite ? "join" : "create");
-  const mode = canCreateRooms ? selectedMode : "join";
+export function Menu({ session, canCreateRooms, connecting, pending, error, enter, resume, clearError, openRules, soundControl }: MenuProps) {
+  const [mode, setMode] = useState<EntryMode | null>(null);
   const [name, setName] = useState("");
-  const [code, setCode] = useState(invite);
+  const [code, setCode] = useState("");
+  const open = (next: EntryMode) => { clearError(); setMode(next); };
+  const close = () => { if (!pending) { setMode(null); clearError(); } };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    enter(mode, name.trim(), code.trim());
+    if (mode) enter(mode, name.trim(), code.trim());
   };
 
-  return (
-    <main className="home-stage">
-      <div className="home-copy">
-        <div className="home-inner">
-          <div className="home-heading">
-            <div className="eyebrow home-edition">Сетевая экспедиция<span className="edition-separator" />{copy.alpha}</div>
-            <h1 className="home-logo"><img src={logoArt} width={1440} height={488} alt={copy.title} /></h1>
-            <p className="lead">Найдите золото. Решите, кому доверять.</p>
-          </div>
-          <div className="home-entry">
-            {connecting ? <p className="entry-form soft-note" role="status">{connecting}</p> : <form className="entry-form" onSubmit={submit}>
-              {canCreateRooms ? <div className="entry-switch" role="group" aria-label="Способ входа">
-                <button type="button" className={mode === "create" ? "active" : ""} aria-pressed={mode === "create"} onClick={() => setMode("create")}><Icon name="pickaxe" />Создать</button>
-                <button type="button" className={mode === "join" ? "active" : ""} aria-pressed={mode === "join"} onClick={() => setMode("join")}><Icon name="invite" />Присоединиться</button>
-              </div> : <p className="soft-note">Откройте ссылку от ведущего или введите код приглашения.</p>}
-              {session
-                ? <div className="guest-id"><Avatar {...session} /><span>{session.name}</span></div>
-                : mode === "create" && <label className="field">Имя в экспедиции<input value={name} onChange={(event) => setName(event.target.value)} name="name" autoComplete="nickname" maxLength={32} placeholder="Ваше имя" required /></label>}
-              {mode === "join" && <label className="field">Код приглашения<input name="code" value={code} autoComplete="off" autoCapitalize="characters" maxLength={8} pattern="[23456789A-HJ-KM-NP-Z]{8}" onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder="8 символов" required /></label>}
-              <Notice text={error} />
-              <button className="button primary entry-submit" disabled={pending} type="submit">{pending ? "Подождите…" : mode === "create" ? copy.create : copy.join}<span className="arrow" aria-hidden="true">→</span></button>
-            </form>}
-            {!connecting && <div className="home-actions">
-              {resume && <button className="button secondary resume-room" disabled={pending} onClick={resume}>Вернуться в комнату</button>}
-              <ShareLink url={shareUrl()} label="Ссылка на игру" />
-            </div>}
-          </div>
-          <ul className="home-facts" aria-label="Об экспедиции">
-            <li><Icon name="invite" />3–10 игроков</li><li><Icon name="cards" />3 раунда</li><li><Icon name="gold" />1 золотая жила</li>
-          </ul>
-        </div>
-      </div>
-      <EntranceScene />
-    </main>
-  );
+  return <TableMenu>
+    <div className="table-choices">
+      {canCreateRooms && <button type="button" className="table-choice choice-gold" disabled={!!connecting} onClick={() => open("create")}>Создать комнату</button>}
+      <button type="button" className="table-choice choice-wine" disabled={!!connecting} onClick={() => open("join")}>Войти по коду</button>
+    </div>
+    <div className="table-utilities">
+      <button type="button" className="table-utility" onClick={openRules}><Icon name="info" />Правила</button>
+      {soundControl}
+      <ShareLink url={shareUrl()} label="Ссылка на игру" />
+    </div>
+    {(connecting || (!mode && error) || resume) && <div className="table-recovery">
+      {connecting && <p role="status">{connecting}</p>}
+      {!mode && error && <p className="error" role="alert">{error}</p>}
+      {!connecting && resume && <button className="button secondary resume-room" disabled={pending} onClick={resume}>Вернуться в комнату</button>}
+    </div>}
+    {mode && <Dialog title={mode === "create" ? "Создать комнату" : "Войти по коду"} close={close}>
+      <form className="entry-form" onSubmit={submit} aria-describedby={error ? "entry-error" : undefined}>
+        {session ? <div className="guest-id"><Avatar {...session} /><span>{session.name}</span></div>
+          : mode === "create" && <label className="field">Имя в экспедиции<input value={name} onChange={(event) => setName(event.target.value)} name="name" autoComplete="nickname" maxLength={32} placeholder="Ваше имя" required /></label>}
+        {mode === "join" && <label className="field">Код приглашения<input name="code" value={code} autoComplete="off" autoCapitalize="characters" maxLength={8} pattern="[23456789A-HJ-KM-NP-Z]{8}" onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder="8 символов" required aria-describedby={error ? "entry-error" : undefined} /></label>}
+        {error && <p className="error" id="entry-error" role="alert">{error}</p>}
+        <button className="button primary entry-submit" disabled={pending} type="submit">{pending ? "Подождите…" : mode === "create" ? copy.create : copy.join}<span className="arrow" aria-hidden="true">→</span></button>
+      </form>
+    </Dialog>}
+  </TableMenu>;
 }

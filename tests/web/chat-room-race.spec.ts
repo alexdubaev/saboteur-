@@ -35,8 +35,10 @@ for (const outcome of ["error", "success"] as const) {
     await page.getByRole("button", { name: "Отправить сообщение" }).click();
     await requested;
     await page.getByRole("button", { name: "Покинуть комнату" }).click();
-    await page.getByRole("textbox", { name: "Код приглашения" }).fill("NEWRAAM2");
     await page.getByRole("button", { name: "Войти по коду" }).click();
+    const join = page.getByRole("dialog", { name: "Войти по коду" });
+    await join.getByRole("textbox", { name: "Код приглашения" }).fill("NEWRAAM2");
+    await join.getByRole("button", { name: "Войти по коду" }).click();
     await expect(page.getByTestId("invite-code")).toHaveText("NEWRAAM2");
     await page.getByRole("textbox", { name: "Сообщение" }).fill("Привет");
     const response = page.waitForResponse("**/api/rooms/old-room/chat");
