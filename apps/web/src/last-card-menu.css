@@ -1,0 +1,105 @@
+.last-card-menu {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 235px;
+  color: #ffe5b8;
+  background: #33151c;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.table-scene, .table-scene img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.table-scene { pointer-events: none; z-index: -1; overflow: hidden; }
+.table-scene img { object-fit: cover; object-position: 15% top; }
+.table-choices {
+  position: absolute; left: 50%; bottom: 14.5%;
+  transform: translateX(-50%); display: flex; justify-content: center; gap: 2.3%;
+  width: min(73%, 123dvh);
+}
+.table-choice {
+  appearance: none;
+  display: grid; align-content: center; justify-items: center;
+  width: 49%; aspect-ratio: 2.26; border: 0; border-radius: 6% / 12%;
+  padding: 1% 6% 2.2%; margin: 0;
+  font: 700 clamp(25px, min(4.65vw, 7.8dvh), 92px)/.94 Georgia, "Times New Roman", serif;
+  text-align: center; text-wrap: balance;
+  background: transparent center / 100% 100% no-repeat;
+  filter: drop-shadow(0 .55em .22em #16050960);
+  touch-action: manipulation;
+}
+.choice-gold { color: #351601; background-image: var(--gold-card); text-shadow: 0 1px #ffe69ecc; }
+.choice-wine { color: #ffe1aa; background-image: var(--wine-card); text-shadow: 0 2px 3px #260b0e; }
+.table-utilities {
+  position: absolute; inset-inline: max(3%, env(safe-area-inset-left)) max(3%, env(safe-area-inset-right));
+  bottom: max(3%, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center;
+  gap: clamp(8px, 1.5vw, 24px);
+}
+.table-utilities .table-utility, .table-utilities .share-link .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .38em;
+  min-width: 44px; min-height: 44px; padding: .28em .63em; border: 1px solid #c4975b;
+  border-radius: 6px; background: #40201be8; color: #ffddaa;
+  box-shadow: inset 0 0 0 2px #2e1412, inset 0 0 0 3px #b4864c70, 0 3px 6px #1a0808a1;
+  font: 700 clamp(17px, min(2.3vw, 3.8dvh), 36px)/1.12 Georgia, serif;
+}
+.table-utilities .icon { width: 1.1em; height: 1.1em; }
+.table-utilities [data-sound-toggle] { padding-inline: .38em; }
+.table-utilities .share-link, .table-utilities .solo-screen { position: absolute; right: 0; }
+.table-utilities .share-link .button { font-size: clamp(16px, 1.85vw, 30px); background: #2a1118b8; }
+@media (orientation: landscape) and (min-height: 431px) {
+  .table-utilities .share-link .button { border-color: transparent; border-bottom-color: #c4975b; border-radius: 0; background: transparent; box-shadow: none; }
+}
+.table-utilities .share-link :is(input,p) {
+  position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; max-width: min(80vw,310px);
+  margin: 0; color: #ffe3b6; background: #2e151b; border-radius: 4px; padding: 5px 10px;
+}
+.table-utilities .share-link input { width: min(76vw, 295px); }
+.table-recovery {
+  position: absolute; top: max(2%, env(safe-area-inset-top)); right: max(3%, env(safe-area-inset-right));
+  display: grid; justify-items: end; gap: 5px; max-width: min(52%, 27rem);
+}
+.table-recovery p, .table-recovery .button { margin: 0; padding: 8px 12px; border-radius: 5px; color: #ffe8c4; background: #271217ee; }
+.last-card-menu .dialog { color: #f8e9d3; border: 1px solid #bc925e; background: #30201e; }
+.last-card-menu .entry-form { margin: 16px 0 4px; width: 100%; max-width: none; }
+.last-card-menu .dialog .field input { font-size: 1rem; }
+.bot-choice { position: relative; grid-auto-flow: column; justify-content: center; align-items: center; gap: .22em; cursor: pointer; }
+.bot-choice select {
+  color: inherit; background: #49191b; min-height: 44px; border: 1px solid #a77541; border-radius: 5px;
+  padding: 0 .1em; font: inherit; font-size: .8em; cursor: pointer;
+}
+.solo-local-note { position: absolute; left: 2%; bottom: 2%; max-width: 22%; color: #f4d4af; font-size: .78rem; text-shadow: 0 1px 3px #16080a; }
+@media (prefers-reduced-motion: no-preference) {
+  .table-choice { transition: transform .18s ease-out, filter .18s ease-out; }
+  .table-choice:active:not(:disabled) { transform: translateY(2px) scale(.99); }
+  @media (hover: hover) {
+    .table-choice:not(:disabled):hover { transform: translateY(-3px); filter: brightness(1.08) drop-shadow(0 .55em .22em #16050975); }
+  }
+}
+@media (orientation: portrait) {
+  .table-scene img { object-position: center top; }
+  .table-choices { width: min(84%, 44dvh); flex-direction: column; align-items: center; gap: clamp(5px,1dvh,14px); bottom: max(10.6%, calc(env(safe-area-inset-bottom) + 56px)); }
+  .table-choice { width: 100%; aspect-ratio: 2.6; padding: 2% 12% 5%; font-size: clamp(25px,min(8.4vw,4.4dvh),60px); }
+  .table-utilities { bottom: max(2%, env(safe-area-inset-bottom)); gap: 8px; }
+  .table-utilities .share-link, .table-utilities .solo-screen { position: relative; }
+  .table-utilities .table-utility, .table-utilities .share-link .button { font-size: clamp(16px,3.9vw,24px); }
+  .solo-local-note { max-width: none; left: 0; bottom: .15%; width: 100%; text-align: center; font-size: .65rem; }
+  .table-recovery { top: 46%; max-width: 90%; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  .table-choices { width: min(73%, 174dvh); bottom: max(21%, calc(env(safe-area-inset-bottom) + 47px)); }
+  .table-choice { aspect-ratio: 3.15; padding: 1% 5% 2%; font-size: clamp(20px, 8dvh, 35px); }
+  .table-utilities { bottom: max(1%, env(safe-area-inset-bottom)); }
+  .table-utilities .table-utility, .table-utilities .share-link .button { font-size: 16px; }
+  .bot-choice select { min-height: 32px; }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  .table-utilities { inset-inline: 4px; gap: 4px; }
+  .table-utilities .table-utility, .table-utilities .share-link .button { font-size: 15px; padding-inline: 6px; }
+}

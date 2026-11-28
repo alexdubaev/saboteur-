@@ -145,6 +145,7 @@ export function App() {
         if (player.value.guest) setSession(player.value.guest);
       } else {
         const code = errorCode(player.reason);
+        if (invitation !== undefined && code === "ROOM_NOT_FOUND") setRoomAddress(null);
         if (code !== "UNAUTHENTICATED" || initialRoom || invitation !== undefined) {
           showError(code);
           return;
@@ -228,20 +229,20 @@ export function App() {
 
   const blocked = pending || (state !== null && status !== "open");
   const connectionStatus = state && status !== "open" ? status === "offline" ? copy.offline : copy.reconnect : undefined;
-  const soundControl = <button type="button" className="icon-button" data-sound-toggle aria-label={soundActive ? copy.soundOn : copy.soundOff}
+  const soundControl = <button type="button" className={state ? "icon-button" : "table-utility"} data-sound-toggle aria-label={soundActive ? copy.soundOn : copy.soundOff}
     title={soundActive ? copy.soundOn : copy.soundOff} aria-pressed={soundActive} onClick={toggleSound}>
     <Icon name="volume" className={soundActive ? "" : "muted-icon"} />
   </button>;
 
   return <div className="network-app">
-    <header className={`site-header${state ? " site-header-room" : ""}`}>
+    {state && <header className="site-header site-header-room">
       <div className="site-name"><Icon name="lantern" />{copy.title}</div>
       <div className="header-actions">
-        {state && <span className="room-header-code" title="Код приглашения">{state.room.code}</span>}
+        <span className="room-header-code" title="Код приглашения">{state.room.code}</span>
         {soundControl}
         <button className="button secondary header-rules" onClick={() => setRules(true)}><Icon name="info" />{copy.rules}</button>
       </div>
-    </header>
+    </header>}
     {state?.match && !finalLobby ? <Game key={state.match.matchId} snapshot={{ ...state, match: state.match }} pending={blocked} error={error} run={run} send={send}
       openRules={() => setRules(true)} soundControl={soundControl} connectionStatus={connectionStatus} onGoldReveal={playGold} onTurnChange={ownTurnChanged}
       lobby={() => setTerminalLobby(state.match!.matchId)} exit={() => { setError(""); reset(true); }} />
@@ -249,9 +250,9 @@ export function App() {
         {connectionStatus && <p className="connection-status" role="status">{connectionStatus}</p>}
         <div className="lobby-error"><Notice text={error} /></div>
         <Lobby snapshot={state} run={run} send={send} rename={rename} pending={blocked} leave={() => void leave()} />
-      </> : <Menu session={session} invite={invitation?.slice(0, 8) ?? ""} canCreateRooms={canCreateRooms} pending={pending} error={error}
+      </> : <Menu session={session} canCreateRooms={canCreateRooms} pending={pending} error={error}
         connecting={connecting ? invitation !== undefined ? "Входим в комнату…" : "Подключаемся…" : undefined}
-        enter={(...args) => void enter(...args)}
+        enter={(...args) => void enter(...args)} clearError={() => setError("")} openRules={() => setRules(true)} soundControl={soundControl}
         resume={session && resume ? () => void mutation(async () => {
           if (sound) enableAudio(false);
           attach(await request<RoomSnapshot>(roomPath(resume)));

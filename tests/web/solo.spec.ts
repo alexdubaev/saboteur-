@@ -566,7 +566,7 @@ test.describe("тестовая игра с ботами", () => {
       const ambiencePlaying = () => page.evaluate(() => (window as Window & { testAmbience?: HTMLMediaElement }).testAmbience?.paused === false);
       await expect(page.locator("html")).toHaveAttribute("data-autoplay-attempted", "yes");
       expect(await playback()).toHaveLength(0);
-      await page.getByRole("img", { name: "Золото и предатели" }).tap();
+      await page.getByRole("main").tap({ position: { x: 12, y: 12 } });
       await expect.poll(ambiencePlaying).toBe(true);
       const beforeStart = await stoppedLoops();
       await page.getByRole("button", { name: "Начать игру" }).tap();
@@ -639,7 +639,7 @@ test.describe("тестовая игра с ботами", () => {
       await page.getByRole("button", { name: "Выключить звук" }).tap();
       await page.reload();
       await expect(page.getByRole("button", { name: "Включить звук" })).toBeVisible();
-      await page.getByRole("img", { name: "Золото и предатели" }).tap();
+      await page.getByRole("main").tap({ position: { x: 12, y: 12 } });
       expect(await playback()).toHaveLength(0);
       expect(await ambiencePlaying()).toBe(false);
     } finally {

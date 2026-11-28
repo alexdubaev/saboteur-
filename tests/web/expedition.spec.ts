@@ -1,11 +1,8 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 
-test("меню использует утверждённый растровый логотип и открывает правила", async ({ page }) => {
+test("меню содержит название игры и открывает правила", async ({ page }) => {
   await page.goto("/");
-  const logo = page.getByRole("img", { name: "Золото и предатели" });
-  await expect(logo).toBeVisible({ timeout: 1500 });
-  await expect(logo).toHaveJSProperty("complete", true);
-  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: "Золото и предатели" })).toHaveCount(1);
   await page.getByRole("button", { name: "Правила" }).click();
   const rules = page.getByRole("dialog", { name: "Правила экспедиции" });
   await expect(rules.getByText("Путь к золоту · v1")).toBeVisible();
@@ -23,10 +20,14 @@ test("недействительное приглашение сразу пок�
 
   await page.goto("/?join=ABCDEFGH");
   await expect(page.getByRole("alert")).toHaveText("Комната не найдена. Проверьте код приглашения.", { timeout: 3000 });
-  await expect(page.getByLabel("Код приглашения", { exact: true })).toHaveValue("ABCDEFGH");
-  await expect(page.getByRole("button", { name: "Войти по коду" })).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Создать", exact: true })).toHaveCount(0);
-  expect(attempts).toEqual([{ code: "ABCDEFGH" }]);
+  await expect(page.getByRole("button", { name: "Создать комнату" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Войти по коду" }).click();
+  const dialog = page.getByRole("dialog", { name: "Войти по коду" });
+  await expect(dialog.getByLabel("Код приглашения")).toHaveValue("");
+  await dialog.getByLabel("Код приглашения").fill("NEWRAAM2");
+  await dialog.getByRole("button", { name: "Войти по коду" }).click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  expect(attempts).toEqual([{ code: "ABCDEFGH" }, { code: "NEWRAAM2" }]);
 });
 
 test("личная ссылка ведущего открывает создание комнаты и удаляется из адресной строки", async ({ page }) => {
@@ -98,8 +99,10 @@ test("изолированные гости играют три раунда и 
   const [host, portrait, landscape] = guests;
   try {
     await host.goto("/");
-    await host.getByLabel("Имя в экспедиции").fill(names[0]);
     await host.getByRole("button", { name: "Создать комнату" }).click();
+    const create = host.getByRole("dialog", { name: "Создать комнату" });
+    await create.getByLabel("Имя в экспедиции").fill(names[0]);
+    await create.getByRole("button", { name: "Создать комнату" }).click();
     await expect(host.getByRole("heading", { name: "Комната экспедиции" })).toBeVisible({ timeout: 4000 });
     await host.getByRole("button", { name: "Добавить бота" }).click();
     const bot = host.getByRole("button", { name: /^Убрать бота / });
